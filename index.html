@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubulu Raffle Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script> window.FontAwesomeConfig = { autoReplaceSvg: 'nest'};</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        ::-webkit-scrollbar { display: none;}
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100%) rotate(360deg); opacity: 0; }
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f0f;
+            animation: confetti-fall 3s linear infinite;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #F472B6, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        .gradient-bg {
+            background: linear-gradient(90deg, #F472B6, #A78BFA);
+        }
+        .gradient-bg-soft {
+            background: linear-gradient(90deg, rgba(244, 114, 182, 0.1), rgba(167, 139, 250, 0.1));
+        }
+        .gradient-border {
+            position: relative;
+        }
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.75rem; /* 12px */
+            padding: 1px;
+            background: linear-gradient(90deg, #F472B6, #A78BFA);
+            -webkit-mask: 
+                linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        manrope: ['Manrope', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-gray': '#5E6472',
+                        'brand-dark': '#212529',
+                    },
+                    backgroundImage: {
+                        'soft-glow': 'radial-gradient(circle at 50% 50%, rgba(244, 114, 182, 0.05), rgba(255, 255, 255, 0) 70%)',
+                        'soft-glow-2': 'radial-gradient(circle at 50% 50%, rgba(167, 139, 250, 0.05), rgba(255, 255, 255, 0) 70%)',
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        // Smooth scroll functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Navigation smooth scroll
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Countdown timer functionality
+            function updateCountdown() {
+                const countdownElements = document.querySelectorAll('[data-countdown]');
+                countdownElements.forEach(element => {
+                    const endTime = new Date(element.dataset.countdown).getTime();
+                    const now = new Date().getTime();
+                    const distance = endTime - now;
+
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    const hoursEl = element.querySelector('.countdown-hours');
+                    const minutesEl = element.querySelector('.countdown-minutes');
+                    const secondsEl = element.querySelector('.countdown-seconds');
+
+                    if (hoursEl) hoursEl.textContent = hours.toString().padStart(2, '0');
+                    if (minutesEl) minutesEl.textContent = minutes.toString().padStart(2, '0');
+                    if (secondsEl) secondsEl.textContent = seconds.toString().padStart(2, '0');
+
+                    if (distance < 0) {
+                        element.innerHTML = '<span class="text-red-500 font-bold">DRAW CLOSED</span>';
+                    }
+                });
+            }
+
+            setInterval(updateCountdown, 1000);
+            updateCountdown();
+
+            // Form validation and submission
+            const registrationForm = document.getElementById('registration-form');
+            if (registrationForm) {
+                registrationForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const firstName = document.getElementById('first-name').value;
+                    const lastName = document.getElementById('last-name').value;
+                    const email = document.getElementById('email').value;
+                    const password = document.getElementById('password').value;
+                    const terms = document.getElementById('terms').checked;
+
+                    if (!firstName || !lastName || !email || !password) {
+                        alert('Please fill in all fields');
+                        return;
+                    }
+
+                    if (!terms) {
+                        alert('Please accept the Terms & Conditions');
+                        return;
+                    }
+
+                    if (password.length < 8) {
+                        alert('Password must be at least 8 characters');
+                        return;
+                    }
+
+                    // Simulate successful registration
+                    alert(`Welcome ${firstName}! Your free ticket voucher code is: BUBULU-${Math.random().toString(36).substr(2, 9).toUpperCase()}\n\nCheck your email for confirmation.`);
+                    registrationForm.reset();
+                });
+            }
+
+            // FAQ accordion
+            const faqButtons = document.querySelectorAll('[data-faq-toggle]');
+            faqButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    const icon = this.querySelector('i');
+                    
+                    if (content.style.display === 'block') {
+                        content.style.display = 'none';
+                        icon.classList.remove('fa-minus');
+                        icon.classList.add('fa-plus');
+                        icon.classList.remove('text-purple-500');
+                        icon.classList.add('text-gray-400');
+                    } else {
+                        // Close all other FAQs
+                        document.querySelectorAll('[data-faq-content]').forEach(c => c.style.display = 'none');
+                        document.querySelectorAll('[data-faq-toggle] i').forEach(i => {
+                            i.classList.remove('fa-minus', 'text-purple-500');
+                            i.classList.add('fa-plus', 'text-gray-400');
+                        });
+                        
+                        content.style.display = 'block';
+                        icon.classList.remove('fa-plus', 'text-gray-400');
+                        icon.classList.add('fa-minus', 'text-purple-500');
+                    }
+                });
+            });
+
+            // Enter draw buttons
+            document.querySelectorAll('[data-draw-enter]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const drawName = this.dataset.drawEnter;
+                    alert(`Redirecting to secure partner platform to enter: ${drawName}\n\nYou'll be able to purchase tickets starting from £0.50`);
+                });
+            });
+
+            // Get free ticket buttons
+            document.querySelectorAll('[data-free-ticket]').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.getElementById('registration-form').scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('first-name').focus();
+                });
+            });
+
+            // Filter buttons
+            const filterButtons = document.querySelectorAll('[data-filter]');
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    filterButtons.forEach(btn => {
+                        btn.classList.remove('gradient-bg', 'text-white');
+                        btn.classList.add('text-brand-dark');
+                    });
+                    this.classList.add('gradient-bg', 'text-white');
+                    this.classList.remove('text-brand-dark');
+                    
+                    const filter = this.dataset.filter;
+                    alert(`Filtering draws by: ${filter}`);
+                });
+            });
+        });
+    </script>
+</head>
+<body class="bg-[#FCFBFF] font-manrope text-brand-gray overflow-x-hidden">
+
+    <header id="header" class="bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <img src="https://leanlivingjourney.com/wp-content/uploads/2025/11/54C3EF93-A719-4537-910C-87EF379EF1AC.png" width="150px;" height="150px;">
+                    <!-- <h1 class="text-3xl font-extrabold gradient-text">BUBULU</h1> -->
+                </div>
+                <nav class="hidden md:flex items-center space-x-8 text-brand-dark font-semibold">
+                    <a href="#active-draws" class="hover:text-pink-500 transition-colors">Active Draws</a>
+                    <a href="#how-it-works" class="hover:text-pink-500 transition-colors">How it Works</a>
+                    <a href="#recent-winners" class="hover:text-pink-500 transition-colors">Winners</a>
+                    <a href="#trust-priority" class="hover:text-pink-500 transition-colors">About</a>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <a href="#" onclick="alert('Login functionality - Redirecting to member portal'); return false;" class="text-brand-dark font-semibold hover:text-pink-500 transition-colors">Login</a>
+                    <a href="#registration-form" data-free-ticket class="px-6 py-2.5 rounded-lg text-white font-bold shadow-lg shadow-pink-500/20 gradient-bg hover:scale-105 transform transition-transform">Get a Free Ticket</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="hero-section" class="relative py-20 md:py-32 h-[850px] bg-soft-glow">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-2 gap-16 items-center">
+                    <div class="flex flex-col gap-6">
+                        <h2 class="text-5xl md:text-6xl font-extrabold text-brand-dark leading-tight">Collect, Enter, Win</h2>
+                        <p class="text-4xl md:text-5xl font-extrabold gradient-text">— Real Labubu Raffles</p>
+                        <p class="text-lg text-brand-gray max-w-lg">Join thousands of collectors in the most trusted raffle platform for authentic Labubu figures. Your journey to winning starts with just one free ticket.</p>
+                        <div class="flex items-center gap-4 mt-4">
+                            <button data-free-ticket class="px-8 py-4 rounded-lg text-white font-bold shadow-lg shadow-pink-500/30 gradient-bg hover:scale-105 transform transition-transform flex items-center gap-2">
+                                <i class="fa-solid fa-ticket"></i> Get 1 Free Ticket
+                            </button>
+                            <a href="#active-draws" class="px-8 py-4 rounded-lg text-brand-dark font-bold bg-white border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">View Active Draws</a>
+                        </div>
+                        <div class="flex items-center gap-8 mt-8 text-brand-gray">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-green-500"></i>
+                                <span class="font-medium">100% Secure</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-certificate text-green-500"></i>
+                                <span class="font-medium">Verified Authentic</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-users text-green-500"></i>
+                                <span class="font-medium">12,847+ Members</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="hero-image-container" class="relative">
+                        <div class="bg-white p-4 rounded-2xl shadow-2xl shadow-purple-200/50">
+                            <div class="h-96 overflow-hidden rounded-xl relative">
+                                <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/1.jpeg" alt="a vibrant, colorful pixel art animation of cute Labubu bunny characters playing on a rainbow with soap bubbles floating around, dynamic and joyful scene" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="info-bar" class="py-16">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm text-center">
+                        <div class="inline-block p-4 rounded-full bg-pink-100/50 mb-4">
+                            <i class="fa-solid fa-tags text-2xl text-pink-500"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-dark mb-2">Entries from 20p</h3>
+                        <p class="text-brand-gray">Affordable entries for everyone. Start your collection journey without breaking the bank.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm text-center">
+                        <div class="inline-block p-4 rounded-full bg-purple-100/50 mb-4">
+                            <i class="fa-solid fa-trophy text-2xl text-purple-500"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-dark mb-2">Winners Every Day</h3>
+                        <p class="text-brand-gray">Daily super draws mean more chances to win. New winners announced every single day.</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm text-center">
+                        <div class="inline-block p-4 rounded-full bg-teal-100/50 mb-4">
+                            <i class="fa-solid fa-gem text-2xl text-teal-500"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-dark mb-2">100% Authentic</h3>
+                        <p class="text-brand-gray">Every Labubu figure is genuine and verified. No fakes, no compromises on quality.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="featured-draw" class="py-20 bg-soft-glow-2">
+            <div class="container mx-auto px-6">
+                <div class="bg-white p-8 rounded-3xl shadow-2xl shadow-purple-200/30 grid md:grid-cols-2 gap-8 items-center">
+                    <div class="relative">
+                        <div class="absolute top-4 left-4 bg-white/80 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-bold text-pink-500 border border-pink-200">
+                            <i class="fa-solid fa-star mr-1"></i> Daily Grand Prize
+                        </div>
+                        <div class="h-[500px] overflow-hidden rounded-2xl bg-pink-50">
+                            <img class="w-full h-full object-contain" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/3.jpeg" alt="a fluffy, cute Labubu character plush toy with big ears and a secret energy theme, soft studio lighting, high detail" />
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <div class="w-16 h-1 bg-yellow-300 rounded-full"></div>
+                        <h3 class="text-4xl font-extrabold text-brand-dark">Big into Energy Secret Labubu</h3>
+                        <p class="text-brand-gray">Exclusive collectible from the highly sought after Big into Energy series. Complete with certificate of authenticity and premium packaging.</p>
+                        <ul class="space-y-3 my-4 text-brand-gray">
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-purple-500"></i> Certificate of Authenticity included</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-purple-500"></i> Premium Gift Box Packaging</li>
+                            <li class="flex items-center gap-3"><i class="fa-solid fa-circle-check text-purple-500"></i> Retail Value: £289.99</li>
+                        </ul>
+                        <div class="grid grid-cols-2 gap-4 border-t border-b border-gray-100 py-6">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Draw Closes In</p>
+                                <div class="flex items-end gap-2 mt-2" data-countdown="2025-11-14T18:00:00">
+                                    <span class="text-4xl font-bold text-brand-dark countdown-hours">23</span><span class="font-medium text-gray-500 pb-1">Hours</span>
+                                    <span class="text-4xl font-bold text-brand-dark countdown-minutes">45</span><span class="font-medium text-gray-500 pb-1">Mins</span>
+                                    <span class="text-4xl font-bold text-brand-dark countdown-seconds">32</span><span class="font-medium text-gray-500 pb-1">Secs</span>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-gray-500">Entry Price</p>
+                                <div class="flex items-end gap-2 mt-2">
+                                    <span class="text-4xl font-bold text-brand-dark">£1.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button data-draw-enter="Big into Energy Secret Labubu" class="w-full mt-6 py-4 rounded-xl text-white font-bold text-lg shadow-lg shadow-pink-500/30 gradient-bg hover:scale-105 transform transition-transform flex items-center justify-center gap-2">
+                            Enter Draw Now <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="active-draws" class="py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-extrabold gradient-text">Active Draws</h2>
+                    <p class="text-lg text-brand-gray mt-2 max-w-2xl mx-auto">Browse our current collection of authentic Labubu raffles. New draws added daily with winners announced in real-time.</p>
+                </div>
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center gap-2 bg-gray-100 p-1.5 rounded-xl">
+                        <button data-filter="all" class="px-5 py-2 rounded-lg text-white font-semibold gradient-bg">All Draws</button>
+                        <button data-filter="featured" class="px-5 py-2 rounded-lg text-brand-dark font-semibold hover:bg-white transition-colors">Featured</button>
+                        <button data-filter="ending" class="px-5 py-2 rounded-lg text-brand-dark font-semibold hover:bg-white transition-colors">Ending Soon</button>
+                        <button data-filter="new" class="px-5 py-2 rounded-lg text-brand-dark font-semibold hover:bg-white transition-colors">New</button>
+                    </div>
+                    <div class="relative">
+                        <select class="appearance-none bg-white border border-gray-200 rounded-lg py-2 pl-4 pr-10 text-brand-dark font-semibold">
+                            <option>Sort by: Ending Soon</option>
+                            <option>Sort by: Newest</option>
+                            <option>Sort by: Price Low</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div id="draw-card-1" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/8.jpeg" alt="a collection of Labubu" />
+                            <span class="absolute top-3 right-3 bg-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full">ENDING SOON</span>
+                        </div>
+                        <div class="p-6 flex-grow flex flex-col">
+                            <div class="flex justify-between items-center text-sm text-gray-500 mb-2">
+                                <span>Draw ends in: <strong>2h 15m</strong></span>
+                                <span>Left: <strong>11/100</strong></span>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-dark mb-4 flex-grow">Labubu Pink Dreams Edition</h3>
+                            <div class="flex justify-between items-center border-t border-b border-gray-100 py-3 my-3">
+                                <div class="text-left">
+                                    <p class="text-xs text-gray-500">Ticket Price</p>
+                                    <p class="font-bold text-brand-dark text-lg">£0.50</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">Retail Value</p>
+                                    <p class="font-bold text-brand-dark text-lg">£79.99</p>
+                                </div>
+                            </div>
+                            <button data-draw-enter="Labubu Pink Dreams Edition" class="w-full mt-auto py-3 rounded-lg text-white font-bold text-md shadow-md shadow-pink-500/30 gradient-bg hover:scale-105 transform transition-transform">Enter Draw</button>
+                        </div>
+                    </div>
+                    <div id="draw-card-2" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/7.jpeg" alt="a collection of Labubu" />
+                            <span class="absolute top-3 right-3 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">NEW</span>
+                        </div>
+                        <div class="p-6 flex-grow flex flex-col">
+                            <div class="flex justify-between items-center text-sm text-gray-500 mb-2">
+                                <span>Draw ends in: <strong>1d 4h</strong></span>
+                                <span>Left: <strong>89/250</strong></span>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-dark mb-4 flex-grow">Labubu Ocean Breeze Series</h3>
+                            <div class="flex justify-between items-center border-t border-b border-gray-100 py-3 my-3">
+                                <div class="text-left">
+                                    <p class="text-xs text-gray-500">Ticket Price</p>
+                                    <p class="font-bold text-brand-dark text-lg">£0.75</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">Retail Value</p>
+                                    <p class="font-bold text-brand-dark text-lg">£84.99</p>
+                                </div>
+                            </div>
+                            <button data-draw-enter="Labubu Ocean Breeze Series" class="w-full mt-auto py-3 rounded-lg text-white font-bold text-md shadow-md shadow-blue-500/30 bg-gradient-to-r from-cyan-500 to-blue-500 hover:scale-105 transform transition-transform">Enter Draw</button>
+                        </div>
+                    </div>
+                    <div id="draw-card-3" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/6.jpeg" alt="a single shiny" />
+                            <span class="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">ENDING SOON</span>
+                        </div>
+                        <div class="p-6 flex-grow flex flex-col">
+                            <div class="flex justify-between items-center text-sm text-gray-500 mb-2">
+                                <span>Draw ends in: <strong>18h 30m</strong></span>
+                                <span>Left: <strong>4/50</strong></span>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-dark mb-4 flex-grow">Labubu Galaxy Dreams</h3>
+                            <div class="flex justify-between items-center border-t border-b border-gray-100 py-3 my-3">
+                                <div class="text-left">
+                                    <p class="text-xs text-gray-500">Ticket Price</p>
+                                    <p class="font-bold text-brand-dark text-lg">£1.00</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">Retail Value</p>
+                                    <p class="font-bold text-brand-dark text-lg">£129.99</p>
+                                </div>
+                            </div>
+                            <button data-draw-enter="Labubu Galaxy Dreams" class="w-full mt-auto py-3 rounded-lg text-white font-bold text-md shadow-md shadow-purple-500/30 bg-gradient-to-r from-purple-500 to-pink-500 hover:scale-105 transform transition-transform">Enter Draw</button>
+                        </div>
+                    </div>
+                    <div id="draw-card-3" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/9.jpeg" alt="a single shiny" />
+                            <!-- <span class="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">HOT</span> -->
+                        </div>
+                        <div class="p-6 flex-grow flex flex-col">
+                            <div class="flex justify-between items-center text-sm text-gray-500 mb-2">
+                                <span>Draw ends in: <strong>18h 30m</strong></span>
+                                <span>Left: <strong>4/50</strong></span>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-dark mb-4 flex-grow">Labubu Sunshine Delight</h3>
+                            <div class="flex justify-between items-center border-t border-b border-gray-100 py-3 my-3">
+                                <div class="text-left">
+                                    <p class="text-xs text-gray-500">Ticket Price</p>
+                                    <p class="font-bold text-brand-dark text-lg">£0.50</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">Retail Value</p>
+                                    <p class="font-bold text-brand-dark text-lg">£69.99</p>
+                                </div>
+                            </div>
+                            <button data-draw-enter="Labubu Galaxy Dreams" class="w-full mt-auto py-3 rounded-lg text-white font-bold text-md shadow-md shadow-purple-500/30 bg-gradient-to-r from-purple-500 to-pink-500 hover:scale-105 transform transition-transform">Enter Draw</button>
+                        </div>
+                    </div>
+                    <div id="draw-card-3" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/2.jpeg" alt="a single shiny" />
+                            <span class="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">FEATURED</span>
+                        </div>
+                        <div class="p-6 flex-grow flex flex-col">
+                            <div class="flex justify-between items-center text-sm text-gray-500 mb-2">
+                                <span>Draw ends in: <strong>18h 30m</strong></span>
+                                <span>Left: <strong>4/50</strong></span>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-dark mb-4 flex-grow">Labubu Mint Fresh Collection</h3>
+                            <div class="flex justify-between items-center border-t border-b border-gray-100 py-3 my-3">
+                                <div class="text-left">
+                                    <p class="text-xs text-gray-500">Ticket Price</p>
+                                    <p class="font-bold text-brand-dark text-lg">£0.60</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">Retail Value</p>
+                                    <p class="font-bold text-brand-dark text-lg">£84.99</p>
+                                </div>
+                            </div>
+                            <button data-draw-enter="Labubu Galaxy Dreams" class="w-full mt-auto py-3 rounded-lg text-white font-bold text-md shadow-md shadow-purple-500/30 bg-gradient-to-r from-purple-500 to-pink-500 hover:scale-105 transform transition-transform">Enter Draw</button>
+                        </div>
+                    </div>
+                    <div id="draw-card-3" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/5.jpeg" alt="a single shiny" />
+                            <span class="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">HOT</span>
+                        </div>
+                        <div class="p-6 flex-grow flex flex-col">
+                            <div class="flex justify-between items-center text-sm text-gray-500 mb-2">
+                                <span>Draw ends in: <strong>18h 30m</strong></span>
+                                <span>Left: <strong>4/50</strong></span>
+                            </div>
+                            <h3 class="text-xl font-bold text-brand-dark mb-4 flex-grow">Labubu Caral Sunset</h3>
+                            <div class="flex justify-between items-center border-t border-b border-gray-100 py-3 my-3">
+                                <div class="text-left">
+                                    <p class="text-xs text-gray-500">Ticket Price</p>
+                                    <p class="text-2xl font-bold text-pastel-peach">£0.55</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">Retail Value</p>
+                                    <p class="font-bold text-brand-dark text-lg">£74.99</p>
+                                </div>
+                            </div>
+                            <button data-draw-enter="Labubu Galaxy Dreams" class="w-full mt-auto py-3 rounded-lg text-white font-bold text-md shadow-md shadow-purple-500/30 bg-gradient-to-r from-purple-500 to-pink-500 hover:scale-105 transform transition-transform">Enter Draw</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-12">
+                    <a href="#active-draws" class="px-8 py-3 rounded-full text-brand-dark font-bold bg-white border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">
+                        View All Active Draws
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="py-24 bg-gray-50/50">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-extrabold gradient-text">How BUBULU Works</h2>
+                    <p class="text-lg text-brand-gray mt-2 max-w-2xl mx-auto">Simple, secure, and transparent. Join thousands of collectors in just four easy steps.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Step 1 -->
+                    <div id="step-1" class="bg-white p-8 rounded-2xl border border-gray-100 shadow-lg shadow-gray-200/50">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center text-pink-500 font-bold text-xl">1</div>
+                            <div class="w-12 h-12 rounded-full bg-pink-100/50 flex items-center justify-center"><i class="fa-solid fa-user-plus text-xl text-pink-500"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-dark mb-3">Create Account</h3>
+                        <p class="text-brand-gray mb-4">Sign up in seconds with your email. Receive your unique voucher code instantly for exclusive benefits.</p>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Free registration</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Instant voucher code</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Secure & GDPR compliant</li>
+                        </ul>
+                    </div>
+                    <!-- Step 2 -->
+                    <div id="step-2" class="bg-white p-8 rounded-2xl border border-gray-100 shadow-lg shadow-gray-200/50">
+                       <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-500 font-bold text-xl">2</div>
+                            <div class="w-12 h-12 rounded-full bg-purple-100/50 flex items-center justify-center"><i class="fa-solid fa-magnifying-glass text-xl text-purple-500"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-dark mb-3">Browse Draws</h3>
+                        <p class="text-brand-gray mb-4">Explore our curated collection of authentic Labubu raffles. Filter by price, ending date, or featured items.</p>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Daily new draws</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Real-time countdowns</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Verified authenticity</li>
+                        </ul>
+                    </div>
+                    <!-- Step 3 -->
+                    <div id="step-3" class="bg-white p-8 rounded-2xl border border-gray-100 shadow-lg shadow-gray-200/50">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center text-sky-500 font-bold text-xl">3</div>
+                            <div class="w-12 h-12 rounded-full bg-sky-100/50 flex items-center justify-center"><i class="fa-solid fa-ticket-simple text-xl text-sky-500"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-dark mb-3">Enter Raffle</h3>
+                        <p class="text-brand-gray mb-4">Click to enter any draw through our trusted partner platform. Entries start from just 20p.</p>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Secure payment</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Multiple entries allowed</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Instant confirmation</li>
+                        </ul>
+                    </div>
+                    <!-- Step 4 -->
+                    <div id="step-4" class="bg-white p-8 rounded-2xl border border-gray-100 shadow-lg shadow-gray-200/50">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-500 font-bold text-xl">4</div>
+                            <div class="w-12 h-12 rounded-full bg-amber-100/50 flex items-center justify-center"><i class="fa-solid fa-gifts text-xl text-amber-500"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-brand-dark mb-3">Win & Collect</h3>
+                        <p class="text-brand-gray mb-4">Winners announced daily. Get notified instantly and receive your authentic Labubu with fast shipping.</p>
+                        <ul class="space-y-2 text-sm text-gray-600">
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Email notification</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Free UK delivery</li>
+                            <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-1 text-green-500"></i> Certificate included</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="registration-form" class="py-24 bg-soft-glow">
+            <div class="container mx-auto px-6">
+                <div class="bg-gradient-to-r from-pink-200/50 via-purple-200/50 to-cyan-200/50 p-2 rounded-3xl max-w-5xl mx-auto shadow-2xl shadow-purple-200/40">
+                     <div class="grid md:grid-cols-2 rounded-2xl overflow-hidden">
+                        <div class="p-12 text-gray-700 bg-white/50 backdrop-blur-sm flex flex-col justify-center">
+                            <div class="inline-block self-start bg-red-100 text-red-600 font-bold px-3 py-1 rounded-full text-sm mb-4">LIMITED TIME OFFER</div>
+                            <h2 class="text-4xl font-extrabold text-brand-dark mb-4">Get Your Free Ticket Now</h2>
+                            <p class="mb-6">Join BUBULU today and receive a complimentary entry voucher, no credit card required. Start your collection journey with a free win!</p>
+                            <ul class="space-y-3 mb-8">
+                                <li class="flex items-center gap-3"><i class="fa-regular fa-circle-check text-purple-600"></i> Instant voucher code generation</li>
+                                <li class="flex items-center gap-3"><i class="fa-regular fa-circle-check text-purple-600"></i> Access to all raffle draws</li>
+                                <li class="flex items-center gap-3"><i class="fa-regular fa-circle-check text-purple-600"></i> Daily winner notifications</li>
+                                <li class="flex items-center gap-3"><i class="fa-regular fa-circle-check text-purple-600"></i> Secure member-only area</li>
+                            </ul>
+                            <a href="#active-draws" class="self-start px-8 py-3 rounded-lg text-brand-dark font-bold bg-white border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">Browse Active Draws <i class="fa-solid fa-arrow-right ml-2"></i></a>
+                        </div>
+                        <div class="bg-white p-12">
+                            <h3 class="text-2xl font-bold text-brand-dark mb-6">Quick Registration</h3>
+                            <form id="registration-form" class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="text-sm font-semibold text-gray-600">First Name</label>
+                                        <input id="first-name" type="text" placeholder="John" required class="w-full mt-1 p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-400 outline-none transition">
+                                    </div>
+                                    <div>
+                                        <label class="text-sm font-semibold text-gray-600">Last Name</label>
+                                        <input id="last-name" type="text" placeholder="Smith" required class="w-full mt-1 p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-400 outline-none transition">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-semibold text-gray-600">Email Address</label>
+                                    <input id="email" type="email" placeholder="john@example.com" required class="w-full mt-1 p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-400 outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-semibold text-gray-600">Password</label>
+                                    <input id="password" type="password" placeholder="••••••••" required class="w-full mt-1 p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-purple-400 outline-none transition">
+                                </div>
+                                <div class="flex items-start pt-2">
+                                    <input type="checkbox" id="terms" required class="mt-1 h-4 w-4 text-purple-600 border-gray-300 rounded focus:ring-purple-500">
+                                    <label for="terms" class="ml-2 text-sm text-gray-600">I agree to the <a href="#" class="font-semibold text-purple-600 hover:underline">Terms & Conditions</a> and <a href="#" class="font-semibold text-purple-600 hover:underline">Privacy Policy</a>. I certify I am 18+ years of age.</label>
+                                </div>
+                                <button type="submit" class="w-full mt-6 py-4 rounded-xl text-white font-bold text-lg shadow-lg shadow-pink-500/30 gradient-bg hover:scale-105 transform transition-transform">
+                                    Get My Free Ticket
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recent-winners" class="py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-extrabold gradient-text">Recent Winners</h2>
+                    <p class="text-lg text-brand-gray mt-2 max-w-2xl mx-auto">Real people, real wins. Join our growing community of lucky collectors celebrating their authentic Labubu prizes every day.</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Winner 1 -->
+                    <div id="winner-card-1" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden">
+                       <div class="h-64 overflow-hidden">
+                           <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/1.png" alt="a happy woman in her 20s proudly holding a large, rare Labubu figure outdoors at a festival, candid shot" />
+                       </div>
+                       <div class="p-6">
+                           <div class="flex items-center gap-4 mb-4">
+                               <img src="https://leanlivingjourney.com/wp-content/uploads/2025/10/images-4.jpeg" class="w-12 h-12 rounded-full border-2 border-white shadow-md">
+                               <div>
+                                   <h4 class="font-bold text-brand-dark">Sarah M.</h4>
+                                   <p class="text-sm text-gray-500">London, UK</p>
+                               </div>
+                           </div>
+                           <p class="text-brand-gray text-sm mb-4">"Won the Pink Dreams Edition! Can't believe I finally got my dream Labubu. The quality is amazing and shipping was super fast!"</p>
+                           <div class="flex justify-between items-center text-xs text-gray-400 border-t border-gray-100 pt-3">
+                               <span>Prize Value: £79.99</span>
+                               <span>2 days ago</span>
+                           </div>
+                       </div>
+                    </div>
+                    <!-- Winner 2 -->
+                    <div id="winner-card-2" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden">
+                       <div class="h-64 overflow-hidden">
+                           <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/2.png" alt="a cheerful couple in their 30s holding a collection of Galaxy Dreams Labubu figures, smiling at the camera" />
+                       </div>
+                       <div class="p-6">
+                           <div class="flex items-center gap-4 mb-4">
+                               <img src="https://leanlivingjourney.com/wp-content/uploads/2025/10/images-3.jpeg" class="w-12 h-12 rounded-full border-2 border-white shadow-md">
+                               <div>
+                                   <h4 class="font-bold text-brand-dark">James T.</h4>
+                                   <p class="text-sm text-gray-500">Manchester, UK</p>
+                               </div>
+                           </div>
+                           <p class="text-brand-gray text-sm mb-4">"My first win on BUBULU! The Galaxy Dreams edition is even more beautiful in person. Totally worth the 20p entry!"</p>
+                           <div class="flex justify-between items-center text-xs text-gray-400 border-t border-gray-100 pt-3">
+                               <span>Prize Value: £129.99</span>
+                               <span>5 days ago</span>
+                           </div>
+                       </div>
+                    </div>
+                    <!-- Winner 3 -->
+                    <div id="winner-card-3" class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 overflow-hidden">
+                       <div class="h-64 overflow-hidden">
+                           <img class="w-full h-full object-cover" src="https://leanlivingjourney.com/wp-content/uploads/2025/11/3.png" alt="an excited asian woman holding a certificate of authenticity next to her new Ocean Breeze Labubu figure" />
+                       </div>
+                       <div class="p-6">
+                           <div class="flex items-center gap-4 mb-4">
+                               <img src="https://leanlivingjourney.com/wp-content/uploads/2025/10/images-6.jpeg" class="w-12 h-12 rounded-full border-2 border-white shadow-md">
+                               <div>
+                                   <h4 class="font-bold text-brand-dark">Emma L.</h4>
+                                   <p class="text-sm text-gray-500">Birmingham, UK</p>
+                               </div>
+                           </div>
+                           <p class="text-brand-gray text-sm mb-4">"Third win this month! BUBULU is legit. Love how transparent the process is and the figures are 100% authentic."</p>
+                           <div class="flex justify-between items-center text-xs text-gray-400 border-t border-gray-100 pt-3">
+                               <span>Prize Value: £84.99</span>
+                               <span>1 week ago</span>
+                           </div>
+                       </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="community-stats" class="pb-24 -mt-8">
+            <div class="container mx-auto px-6">
+                <div class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 p-8 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                    <div id="stats-members">
+                        <p class="text-4xl font-extrabold gradient-text">12,847+</p>
+                        <p class="text-brand-gray font-semibold mt-2">Active Members</p>
+                    </div>
+                    <div id="stats-winners">
+                        <p class="text-4xl font-extrabold gradient-text">3,456</p>
+                        <p class="text-brand-gray font-semibold mt-2">Total Winners</p>
+                    </div>
+                    <div id="stats-prizes">
+                        <p class="text-4xl font-extrabold gradient-text">£284K+</p>
+                        <p class="text-brand-gray font-semibold mt-2">Prizes Awarded</p>
+                    </div>
+                    <div id="stats-rating">
+                        <p class="text-4xl font-extrabold gradient-text">4.9/5</p>
+                        <p class="text-brand-gray font-semibold mt-2">Trust Rating</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="trust-priority" class="py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="grid lg:grid-cols-2 gap-16 items-start">
+                    <div>
+                        <div class="inline-block bg-red-100 text-red-600 font-bold px-3 py-1 rounded-full text-xs mb-3">SECURITY & COMPLIANCE</div>
+                        <h2 class="text-4xl font-extrabold text-brand-dark mb-4">Your Trust is Our <span class="gradient-text">Priority</span></h2>
+                        <p class="text-brand-gray mb-8">We take security, privacy, and authenticity seriously. Every aspect of BUBULU is designed with your protection in mind.</p>
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 flex-shrink-0 rounded-full bg-pink-100/50 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-xl text-pink-500"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-brand-dark">GDPR Compliant</h4>
+                                    <p class="text-brand-gray text-sm">Full compliance with UK and EU data protection regulations. Your data is encrypted, secure, and never shared without consent.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 flex-shrink-0 rounded-full bg-purple-100/50 flex items-center justify-center"><i class="fa-solid fa-credit-card text-xl text-purple-500"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-brand-dark">Secure Payments</h4>
+                                    <p class="text-brand-gray text-sm">Bank-level encryption for all transactions. We never store your payment details on our servers.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 flex-shrink-0 rounded-full bg-teal-100/50 flex items-center justify-center"><i class="fa-solid fa-gem text-xl text-teal-500"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-brand-dark">Verified Authenticity</h4>
+                                    <p class="text-brand-gray text-sm">Every Labubu figure is genuine and comes with a certificate of authenticity. We source directly from authorized distributors.</p>
+                                </div>
+                            </div>
+                             <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 flex-shrink-0 rounded-full bg-sky-100/50 flex items-center justify-center"><i class="fa-solid fa-id-card text-xl text-sky-500"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-brand-dark">Age Verification</h4>
+                                    <p class="text-brand-gray text-sm">Strict 18+ registration policy with automated age verification to ensure responsible participation.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-2xl shadow-purple-200/40">
+                        <div class="space-y-6">
+                            <div class="p-5 rounded-xl bg-gray-50/80 border border-gray-200/60">
+                                <div class="flex items-center gap-4">
+                                    <i class="fa-solid fa-lock text-purple-500 text-lg"></i>
+                                    <div>
+                                        <h5 class="font-bold text-brand-dark">SSL Encrypted</h5>
+                                        <p class="text-sm text-brand-gray">All data transmitted through 256-bit SSL encryption.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-5 rounded-xl bg-gray-50/80 border border-gray-200/60">
+                                <div class="flex items-center gap-4">
+                                    <i class="fa-brands fa-cc-visa text-purple-500 text-lg"></i>
+                                    <div>
+                                        <h5 class="font-bold text-brand-dark">PCI-DSS Compliant</h5>
+                                        <p class="text-sm text-brand-gray">Payment Card Industry Data Security Standard verified.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-5 rounded-xl bg-gray-50/80 border border-gray-200/60">
+                                <div class="flex items-center gap-4">
+                                    <i class="fa-solid fa-user-shield text-purple-500 text-lg"></i>
+                                    <div>
+                                        <h5 class="font-bold text-brand-dark">Regular Audits</h5>
+                                        <p class="text-sm text-brand-gray">Third-party security audits conducted quarterly.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-5 rounded-xl bg-gray-50/80 border border-gray-200/60">
+                                <div class="flex items-center gap-4">
+                                    <i class="fa-solid fa-database text-purple-500 text-lg"></i>
+                                    <div>
+                                        <h5 class="font-bold text-brand-dark">Data Protection</h5>
+                                        <p class="text-sm text-brand-gray">Right to access, export, or delete your data at any time.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="trust-and-faq" class="py-24 bg-gray-50/50">
+            <div class="container mx-auto px-6">
+                <div id="faq" class="max-w-4xl mx-auto">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-extrabold gradient-text">Frequently Asked Questions</h2>
+                        <p class="text-lg text-brand-gray mt-2">Everything you need to know about BUBULU, raffles, and winning authentic Labubu collectibles.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>How does BUBULU work?</span>
+                                <i class="fa-solid fa-minus text-purple-500"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: block;">
+                                <p>BUBULU is a raffle platform that connects you with authentic Labubu draws hosted by our trusted partners. Simply register for free, receive your unique voucher code, browse active draws, and click to enter through our partner's secure platform. We list genuine raffles and make it easy for collectors to participate.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>Are the Labubu figures authentic?</span>
+                                <i class="fa-solid fa-plus text-gray-400"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: none;">
+                                <p>Yes! Every Labubu figure on BUBULU is 100% authentic and sourced from authorized distributors. Each prize comes with a certificate of authenticity and premium packaging. We verify all our partner raffles to ensure you receive genuine products.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>What is the voucher code for?</span>
+                                <i class="fa-solid fa-plus text-gray-400"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: none;">
+                                <p>When you register on BUBULU, we generate a unique voucher code for you. This code can be used for special promotions and exclusive member benefits with our raffle partners. Your code is deterministic based on your email and remains the same for your account.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>How much do entries cost?</span>
+                                <i class="fa-solid fa-plus text-gray-400"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: none;">
+                                <p>Entry prices start from just 20p per ticket, making it affordable for everyone. Prices vary depending on the value and rarity of the Labubu figure. You can purchase multiple entries to increase your chances of winning.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>When are winners announced?</span>
+                                <i class="fa-solid fa-plus text-gray-400"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: none;">
+                                <p>Winners are announced daily when each draw closes. You'll receive an instant email notification if you win, along with instructions for claiming your prize. Winners are also featured on our website and social media channels.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>Is my personal data safe?</span>
+                                <i class="fa-solid fa-plus text-gray-400"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: none;">
+                                <p>Yes, your data is completely secure. We are fully GDPR compliant and use bank-level encryption for all data transmission. We never share your personal information without explicit consent. You have the right to access, export, or delete your data at any time through your account settings.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>Do I need to be 18 to register?</span>
+                                <i class="fa-solid fa-plus text-gray-400"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: none;">
+                                <p>Yes, you must be 18 years or older to create a BUBULU account and participate in raffles. We verify age during registration by requiring your date of birth. This ensures responsible participation and complies with UK gambling and raffle regulations.</p>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl border border-gray-200/80">
+                            <button data-faq-toggle class="w-full flex justify-between items-center p-6 text-left font-bold text-brand-dark">
+                                <span>How is shipping handled?</span>
+                                <i class="fa-solid fa-plus text-gray-400"></i>
+                            </button>
+                            <div data-faq-content class="px-6 pb-6 text-brand-gray" style="display: none;">
+                                <p>All prizes are shipped by our raffle partner directly to the winner's registered address. UK shipping is free for all prizes. International shipping may be available depending on the draw. Winners typically receive their Labubu within 5-7 business days, complete with tracking information.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="cta-section" class="py-24">
+            <div class="container mx-auto px-6">
+                <div class="rounded-3xl p-12 md:p-20 text-center text-white bg-gradient-to-br from-purple-500 via-pink-500 to-red-400 shadow-2xl shadow-pink-300/60">
+                     <div class="inline-block bg-white/20 backdrop-blur-sm text-white font-bold px-4 py-2 rounded-full text-sm mb-6">
+                        <i class="fa-solid fa-users mr-2"></i> Join 12,847+ Labubu Collectors
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Start Your Labubu Collection Today</h2>
+                    <p class="text-lg text-white/80 max-w-2xl mx-auto mb-8">Register now and get your free entry voucher. No Credit Card required. Winners announced daily. Your next prized collectible is just a click away.</p>
+                    <div class="flex justify-center items-center gap-4">
+                        <button data-free-ticket class="px-8 py-4 rounded-lg text-purple-600 font-bold bg-white shadow-lg hover:scale-105 transform transition-transform flex items-center gap-2">
+                            <i class="fa-solid fa-ticket"></i> Get 1 Free Ticket
+                        </button>
+                        <a href="#active-draws" class="px-8 py-4 rounded-lg text-white font-bold bg-white/20 border border-white/30 backdrop-blur-sm hover:bg-white/30 transition-colors">Browse Active Draws</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer id="footer" class="bg-white border-t border-gray-100">
+        <div class="container mx-auto px-6 pt-16 pb-8">
+            <div class="grid md:grid-cols-5 gap-8">
+                <div class="col-span-2">
+                    <img src="https://leanlivingjourney.com/wp-content/uploads/2025/11/54C3EF93-A719-4537-910C-87EF379EF1AC.png" width="150px;" height="150px;">
+                    <!-- <h3 class="text-3xl font-extrabold gradient-text mb-4">BUBULU</h3> -->
+                    <p class="text-brand-gray max-w-sm mb-6">Your trusted platform for authentic Labubu raffles. Join thousands of collectors winning genuine figures every day.</p>
+                    <div class="flex items-center space-x-4">
+                        <a href="#" class="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-full text-gray-500 hover:bg-pink-500 hover:text-white transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-full text-gray-500 hover:bg-pink-500 hover:text-white transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-full text-gray-500 hover:bg-pink-500 hover:text-white transition-colors"><i class="fa-brands fa-twitter"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-brand-dark mb-4">Quick Links</h4>
+                    <ul class="space-y-3 text-brand-gray">
+                        <li><a href="#active-draws" class="hover:text-pink-500">Active Draws</a></li>
+                        <li><a href="#how-it-works" class="hover:text-pink-500">How It Works</a></li>
+                        <li><a href="#recent-winners" class="hover:text-pink-500">Winners</a></li>
+                        <li><a href="#trust-priority" class="hover:text-pink-500">About Us</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Contact</a></li>
+                    </ul>
+                </div>
+                 <div>
+                    <h4 class="font-bold text-brand-dark mb-4">Support</h4>
+                    <ul class="space-y-3 text-brand-gray">
+                        <li><a href="#" class="hover:text-pink-500">FAQ</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Help Center</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Shipping Info</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Returns</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Track Order</a></li>
+                    </ul>
+                </div>
+                 <div>
+                    <h4 class="font-bold text-brand-dark mb-4">Legal</h4>
+                    <ul class="space-y-3 text-brand-gray">
+                        <li><a href="#" class="hover:text-pink-500">Terms & Conditions</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Cookie Policy</a></li>
+                        <li><a href="#" class="hover:text-pink-500">GDPR</a></li>
+                        <li><a href="#" class="hover:text-pink-500">Data Export</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 border-t border-gray-100 pt-8">
+                <p class="text-xs text-gray-400 mb-4"><strong>Legal Disclaimer:</strong> Bubulu is owned and operated by Star Online Media Limited, an independent reseller of genuine Labubu products. Bubulu is not affiliated with or endorsed by Pop Mart or its brands.</p>
+                <div class="flex justify-between items-center">
+                    <p class="text-sm text-gray-500">&copy; 2025 BUBULU by Star Online Media Limited. All rights reserved.</p>
+                    <div class="flex items-center space-x-4">
+                        <i class="fa-brands fa-cc-visa text-2xl text-gray-400"></i>
+                        <i class="fa-brands fa-cc-mastercard text-2xl text-gray-400"></i>
+                        <i class="fa-brands fa-cc-paypal text-2xl text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
